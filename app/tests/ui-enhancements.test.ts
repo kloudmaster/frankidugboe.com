@@ -18,9 +18,23 @@ const githubSection = readFileSync(
 );
 
 describe('homepage hero', () => {
-  test('links to a downloadable CV', () => {
-    expect(homepage).toContain('/cv/frank-osasere-idugboe-resume.pdf');
-    expect(homepage).toContain('download');
+  test('links to the CV selection page', () => {
+    expect(homepage).toContain('href="/cv/"');
+  });
+
+  test('offers three existing PDF downloads on the CV selection page', () => {
+    const selection = readFileSync(resolve(process.cwd(), 'src/pages/cv/index.astro'), 'utf8');
+    const filenames = [
+      'frank-idugboe-devops-cv.pdf',
+      'frank-idugboe-academic-cv.pdf',
+      'frank-osasere-idugboe-resume.pdf',
+    ];
+    for (const filename of filenames) {
+      expect(selection).toContain('/cv/' + filename);
+      const pdf = readFileSync(resolve(process.cwd(), 'public/cv', filename));
+      expect(pdf.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+    }
+    expect(selection).toContain('download');
   });
 
   test('shows the profile photo', () => {
