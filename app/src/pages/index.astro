@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import profilePhoto from '../assets/frank-idugboe.png';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import FeaturedProjects from '../components/FeaturedProjects.astro';
@@ -70,7 +72,7 @@ const featuredProjects = [
 <BaseLayout>
   <SiteHeader navItems={navItems} />
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <section class="relative overflow-hidden bg-white">
       <div class="hero-aurora pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
@@ -138,12 +140,14 @@ const featuredProjects = [
               class="absolute -inset-3 rounded-[2rem] bg-gradient-to-tr from-sky-400 via-sky-200 to-emerald-300 opacity-70 blur-lg"
               aria-hidden="true"
             ></div>
-            <img
-              src="/images/frank-idugboe.png"
+            <Image
+              src={profilePhoto}
               alt="Frank Osasere Idugboe"
-              width="288"
-              height="288"
+              width={576}
+              format="webp"
+              quality={80}
               loading="eager"
+              fetchpriority="high"
               decoding="async"
               class="relative h-64 w-64 rounded-[1.75rem] border border-white/60 object-cover shadow-xl lg:h-72 lg:w-72"
             />
