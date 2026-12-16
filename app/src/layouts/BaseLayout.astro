@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { academicProfiles } from '../data/academic';
 
 interface Props {
   title?: string;
@@ -8,8 +9,8 @@ interface Props {
 }
 
 const {
-  title = 'Frank Osasere Idugboe | Cloud & DevOps Engineer',
-  description = 'Frank Osasere Idugboe — Cloud & DevOps Engineer, AWS Community Builder, and Digital Forensics Researcher.',
+  title = 'Frank Osasere Idugboe | Cloud, DevOps & Digital Forensics',
+  description = 'Cloud and DevOps engineer specialising in AWS, Kubernetes and Terraform. Explore engineering projects, digital forensics research and publications by Frank Osasere Idugboe.',
   image = '/images/frank-idugboe.png',
 } = Astro.props;
 
@@ -39,6 +40,7 @@ const personSchema = {
   "sameAs": [
     "https://github.com/kloudmaster",
     "https://www.linkedin.com/in/kloudmaster/",
+    ...academicProfiles.map((profile) => profile.href),
   ],
   "knowsAbout": [
     "AWS",
@@ -49,6 +51,8 @@ const personSchema = {
     "Cloud Forensics",
     "IoT Forensics",
     "Digital Forensics",
+    "Distributed Systems",
+    "Cybersecurity",
   ],
 };
 
