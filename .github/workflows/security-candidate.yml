@@ -1,0 +1,72 @@
+name: Generate compatible npm security candidate
+
+on:
+  pull_request:
+    branches:
+      - enhancement/technical-quality-2026-12
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    if: github.head_ref == 'security/npm-remediation-2026-12'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Generate compatible lockfile candidate
+        run: |
+          set -euo pipefail
+          mkdir -p security-candidate
+          cp package.json security-candidate/package-before.json
+          cp package-lock.json security-candidate/lock-before.json
+          npm audit fix --package-lock-only --ignore-scripts --no-fund > security-candidate/audit-fix.log 2>&1 || {
+            status=$?
+            echo "npm audit fix exit code: $status"
+          }
+          cat security-candidate/audit-fix.log
+          cmp package.json security-candidate/package-before.json
+          cp package-lock.json security-candidate/package-lock.json
+          npm audit --json > security-candidate/audit-after.json || test -s security-candidate/audit-after.json
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const before = JSON.parse(readFileSync('security-candidate/lock-before.json', 'utf8'));
+          const after = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+          const audit = JSON.parse(readFileSync('security-candidate/audit-after.json', 'utf8'));
+          if (audit.error || !audit.metadata) throw new Error('Audit unavailable');
+          console.log('CANDIDATE_AUDIT ' + JSON.stringify(audit.metadata.vulnerabilities));
+          for (const [name, v] of Object.entries(audit.vulnerabilities || {})) console.log('REMAINING ' + JSON.stringify({name, severity:v.severity, range:v.range, fixAvailable:v.fixAvailable}));
+          const { packages, ...root } = after;
+          console.log('LOCK_ROOT ' + JSON.stringify(root));
+          console.log('LOCK_ORDER ' + JSON.stringify(Object.keys(packages)));
+          for (const [path, value] of Object.entries(packages)) {
+            if (JSON.stringify(before.packages[path]) !== JSON.stringify(value)) {
+              console.log('LOCK_ENTRY ' + JSON.stringify([path, value]));
+              if (before.packages[path]?.version !== value.version) console.log('VERSION_CHANGE ' + JSON.stringify([path, before.packages[path]?.version ?? null, value.version ?? null]));
+            }
+          }
+          NODE
+          echo "CANDIDATE_BLOB $(git hash-object package-lock.json)"
+      - name: Validate candidate
+        run: |
+          npm ci
+          npm run check
+          npm run lint
+          npm test
+          npm run build
+      - name: Upload candidate evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: npm-security-candidate
+          path: app/security-candidate/
+          retention-days: 14
