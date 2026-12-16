@@ -1,4 +1,6 @@
 ---
+import { academicProfiles } from '../data/academic';
+
 interface Props {
   githubUrl?: string;
   linkedinUrl?: string;
@@ -74,6 +76,13 @@ const year = new Date().getFullYear();
                 </li>
               )
             }
+            {academicProfiles.map((profile) => (
+              <li>
+                <a class="text-slate-400 transition hover:text-sky-400" href={profile.href} target="_blank" rel="noopener noreferrer">
+                  {profile.label}
+                </a>
+              </li>
+            ))}
             <li>
               <a class="text-slate-400 transition hover:text-sky-400" href="/contact">
                 Contact form

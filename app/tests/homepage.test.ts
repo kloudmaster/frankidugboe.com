@@ -21,7 +21,8 @@ describe('portfolio homepage', () => {
     expect(homepage).toContain('View Projects');
   });
 
-  test('provides a Download CV secondary action', () => {
-    expect(homepage).toContain('Download CV');
+  test('provides a secondary action for selecting a CV', () => {
+    expect(homepage).toContain('View CVs');
+    expect(homepage).toContain('href="/cv/"');
   });
 });
