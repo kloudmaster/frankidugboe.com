@@ -9,20 +9,8 @@ const {
   username = 'kloudmaster',
 } = Astro.props;
 
-// Self-hosted contribution graph served from our own origin (CloudFront).
-// A scheduled GitHub Action (refresh-github-graph.yml) refreshes the committed
-// SVG, so there is no third-party call at runtime. A CSS grid is shown as a
-// fallback if the image is unavailable.
+// Self-hosted contribution graph. If unavailable, show an honest text fallback.
 const chartSrc = '/images/github-contributions.svg';
-
-const cells = Array.from({ length: 84 }, (_, i) => (i * 7 + (i % 5) * 3) % 5);
-const levelClass = [
-  'bg-slate-800',
-  'bg-emerald-900',
-  'bg-emerald-700',
-  'bg-emerald-500',
-  'bg-emerald-400',
-];
 ---
 
 <section class="bg-slate-950 pb-24 text-white">
@@ -63,29 +51,23 @@ const levelClass = [
 
         <div class="w-full max-w-md shrink-0">
           <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-            <!-- Live contribution graph; falls back to the CSS grid on error. -->
+            <!-- Reserve the contribution graph's intrinsic aspect ratio. -->
             <img
               src={chartSrc}
               alt={`GitHub contribution graph for ${username}`}
+              width="663"
+              height="104"
               loading="lazy"
               decoding="async"
               class="h-auto w-full"
               data-gh-chart
             />
 
-            <div
-              id="gh-fallback"
-              class="hidden w-max grid-flow-col grid-rows-7 gap-1"
-              aria-hidden="true"
-            >
-              {
-                cells.map((level) => (
-                  <span class={`h-3 w-3 rounded-sm ${levelClass[level]}`} />
-                ))
-              }
-            </div>
+            <p id="gh-fallback" hidden class="text-sm leading-6 text-slate-300">
+              Contribution graph unavailable. <a href={githubUrl} target="_blank" rel="noopener noreferrer" class="underline">View contribution activity on GitHub.</a>
+            </p>
           </div>
-          <p class="mt-3 text-center text-xs text-slate-500">
+          <p class="mt-3 text-center text-xs text-slate-400">
             Contribution activity
           </p>
         </div>
@@ -95,14 +77,14 @@ const levelClass = [
 </section>
 
 <script>
-  // If the live contribution image fails to load, reveal the CSS fallback grid.
-  const chart = document.querySelector('[data-gh-chart]');
+  const chart = document.querySelector<HTMLImageElement>('[data-gh-chart]');
   const fallback = document.getElementById('gh-fallback');
-
   if (chart && fallback) {
-    chart.addEventListener('error', () => {
-      (chart as HTMLElement).style.display = 'none';
-      fallback.style.display = 'grid';
-    });
+    const showFallback = () => {
+      chart.hidden = true;
+      fallback.hidden = false;
+    };
+    chart.addEventListener('error', showFallback);
+    if (chart.complete && chart.naturalWidth === 0) showFallback();
   }
 </script>

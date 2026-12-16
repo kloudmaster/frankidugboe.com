@@ -1,24 +1,24 @@
 ---
 import '../styles/global.css';
-import { academicProfiles } from '../data/academic';
+import { academicProfiles, publications } from '../data/academic';
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
+  noindex?: boolean;
 }
 
 const {
   title = 'Frank Osasere Idugboe | Cloud, DevOps & Digital Forensics',
   description = 'Cloud and DevOps engineer specialising in AWS, Kubernetes and Terraform. Explore engineering projects, digital forensics research and publications by Frank Osasere Idugboe.',
   image = '/images/frank-idugboe.png',
+  noindex = false,
 } = Astro.props;
 
 const siteURL = 'https://frankidugboe.com';
-const canonicalURL = new URL(
-  Astro.url.pathname,
-  Astro.site ?? siteURL,
-).toString();
+const canonicalPath = Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\/?$/, '/');
+const canonicalURL = new URL(canonicalPath, Astro.site ?? siteURL).toString();
 
 const ogImageURL = new URL(image, Astro.site ?? siteURL).toString();
 
@@ -35,7 +35,7 @@ const personSchema = {
   ],
   "affiliation": {
     "@type": "CollegeOrUniversity",
-    "name": "UNIFESSPA",
+    "name": "Universidade Federal do Sul e Sudeste do Pará (UNIFESSPA)",
   },
   "sameAs": [
     "https://github.com/kloudmaster",
@@ -97,12 +97,42 @@ const webPageSchema = {
   },
 };
 
+const publicationSchema = publications.map((publication) => ({
+  "@type": "ScholarlyArticle",
+  "@id": publication.doi,
+  "url": publication.doi,
+  "identifier": {
+    "@type": "PropertyValue",
+    "propertyID": "DOI",
+    "value": publication.doi.replace("https://doi.org/", ""),
+  },
+  "headline": publication.title,
+  "datePublished": publication.published,
+  "author": publication.authors.split("; ").map((name, index) => index === 0
+    ? { "@id": personSchema["@id"] }
+    : { "@type": "Person", name }),
+  "isPartOf": {
+    "@type": "PublicationIssue",
+    "issueNumber": publication.issue,
+    "isPartOf": {
+      "@type": "PublicationVolume",
+      "volumeNumber": publication.volume,
+      "isPartOf": { "@type": "Periodical", "name": publication.journal },
+    },
+  },
+  "pageStart": publication.pageStart,
+  "pageEnd": publication.pageEnd,
+}));
+
+const showsPublications = ["/", "/research/", "/articles/"].includes(canonicalPath);
 const structuredData = {
   "@context": "https://schema.org",
-  "@graph":
-    Astro.url.pathname === '/'
-      ? [personSchema, websiteSchema, profilePageSchema]
-      : [personSchema, websiteSchema, webPageSchema],
+  "@graph": [
+    personSchema,
+    websiteSchema,
+    canonicalPath === "/" ? profilePageSchema : webPageSchema,
+    ...(showsPublications ? publicationSchema : []),
+  ],
 };
 ---
 
@@ -112,18 +142,13 @@ const structuredData = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
 
-    <!-- Mark that JavaScript is available before first paint. The reveal
-         animations only hide content when this class is present, so content
-         stays visible if JavaScript is disabled or fails to load. -->
-    <script is:inline>
-      document.documentElement.classList.add('js');
-    </script>
-
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#020617" />
 
-    <link rel="canonical" href={canonicalURL} />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonicalURL} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" href="/favicon.ico" />
 
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -139,41 +164,11 @@ const structuredData = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
 
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify(structuredData)}
-    ></script>
+    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(structuredData)}></script>}
   </head>
 
   <body class="bg-white text-slate-950 antialiased">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <slot />
-
-    <script>
-      // Reveal elements marked with .reveal as they scroll into view.
-      // Dependency-free; honours prefers-reduced-motion via the CSS above.
-      const revealTargets = document.querySelectorAll('.reveal');
-
-      if (
-        'IntersectionObserver' in window &&
-        revealTargets.length > 0
-      ) {
-        const observer = new IntersectionObserver(
-          (entries, obs) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                obs.unobserve(entry.target);
-              }
-            });
-          },
-          { rootMargin: '0px 0px -10% 0px', threshold: 0.1 },
-        );
-
-        revealTargets.forEach((el) => observer.observe(el));
-      } else {
-        // Fallback: if no observer, just show everything.
-        revealTargets.forEach((el) => el.classList.add('is-visible'));
-      }
-    </script>
   </body>
 </html>
