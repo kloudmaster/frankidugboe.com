@@ -16,35 +16,25 @@ body {
     sans-serif;
 }
 
-/* Subtle entrance animation, applied to elements marked with .reveal.
-   Progressive enhancement: content is visible by default. Only when
-   JavaScript is available (the <html> element gets a `js` class before
-   paint) are elements hidden and then eased into view. This guarantees
-   content is never stuck invisible if JavaScript fails or is disabled. */
-.js .reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity 0.6s ease-out,
-    transform 0.6s ease-out;
-  will-change: opacity, transform;
+/* Keep content visible even if JavaScript is unavailable. */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  color: #fff;
+  background: #0f172a;
+  font-weight: 600;
 }
-
-.js .reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
+.skip-link:focus { transform: none; }
+:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 3px;
 }
-
-/* Staggered delays for grids of revealed items. */
-.reveal-delay-1 {
-  transition-delay: 0.08s;
-}
-.reveal-delay-2 {
-  transition-delay: 0.16s;
-}
-.reveal-delay-3 {
-  transition-delay: 0.24s;
-}
+main, section[id] { scroll-margin-top: 5rem; }
 
 /* Gentle lift on interactive cards. */
 .card-lift {
@@ -54,8 +44,10 @@ body {
     border-color 0.25s ease;
 }
 
-.card-lift:hover {
-  transform: translateY(-4px);
+@media (hover: hover) and (pointer: fine) {
+  .card-lift:hover {
+    transform: translateY(-4px);
+  }
 }
 
 /* Animated gradient accent used behind the hero. */
@@ -77,12 +69,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .js .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
   }
 
   .card-lift {

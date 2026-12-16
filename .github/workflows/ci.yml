@@ -63,3 +63,68 @@ jobs:
 
       - name: Run unit tests
         run: node --test
+
+  browser-quality:
+    name: Lighthouse browser quality baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies and build
+        run: npm ci && npm run build
+
+      - name: Audit built pages in Chrome
+        run: |
+          set -euo pipefail
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          mkdir -p lighthouse-reports
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/portfolio-preview.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:4173/ > /dev/null
+
+          for route in home research cv; do
+            path="/$route/"
+            if [ "$route" = home ]; then path="/"; fi
+            npm exec --yes --package=lighthouse@13.8.0 -- lighthouse "http://127.0.0.1:4173$path" \
+              --only-categories=performance,accessibility,best-practices,seo \
+              --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+              --output=json --output-path="lighthouse-reports/$route-mobile.json" --quiet
+          done
+          npm exec --yes --package=lighthouse@13.8.0 -- lighthouse http://127.0.0.1:4173/ \
+            --preset=desktop --only-categories=performance,accessibility,best-practices,seo \
+            --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+            --output=json --output-path=lighthouse-reports/home-desktop.json --quiet
+
+      - name: Summarise measured lab scores
+        run: node scripts/summarise-lighthouse.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Record dependency advisories (diagnostic)
+        run: |
+          mkdir -p lighthouse-reports
+          npm audit --json > lighthouse-reports/dependency-audit.json || test -s lighthouse-reports/dependency-audit.json
+          node -e 'const r = require("./lighthouse-reports/dependency-audit.json"); if (r.error || !r.metadata) throw new Error("Dependency audit unavailable"); console.log("Dependency audit counts:", JSON.stringify(r.metadata.vulnerabilities)); for (const [name, v] of Object.entries(r.vulnerabilities || {})) { if (["high","critical"].includes(v.severity)) console.log(name, v.severity, JSON.stringify(v.fixAvailable)); }' | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: lighthouse-reports
+          path: app/lighthouse-reports/*.json
+          if-no-files-found: warn
+          retention-days: 14

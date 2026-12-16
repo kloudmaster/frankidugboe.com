@@ -4,6 +4,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import PageHero from '../components/PageHero.astro';
 import { navItems } from '../data/navigation';
+import { publications } from '../data/academic';
 
 const title = 'Articles | Frank Osasere Idugboe';
 
@@ -41,28 +42,15 @@ const articles = [
   },
 ];
 
-const papers = [
-  {
-    title: 'Machine Learning-Driven Intrusion Detection with Forensic Readiness in Cloud-Native IoT Environments',
-    subtitle: 'American Journal of Electrical and Computer Engineering, Vol. 10, pp. 1–18, 2026',
-    category: 'IoT Security · Forensic Readiness · Machine Learning',
-    description:
-      'Peer-reviewed journal article examining machine learning approaches to intrusion detection in cloud-native IoT environments, with a focus on integrating forensic readiness to support digital evidence workflows.',
-    doi: 'https://doi.org/10.11648/j.ajece.20261001.11',
-    authors: 'Idugboe, F.; Okonkwo, H.; Ejiyere, B.; Ugo, E.',
-    published: 'Jun 2026',
-  },
-  {
-    title: 'Cloud Forensic Tools and Storage: A Systematic Mapping Study',
-    subtitle: 'GAS Journal of Engineering and Technology, Vol. 3, pp. 54–64, 2026',
-    category: 'Cloud Forensics · Digital Forensics · Systematic Review',
-    description:
-      'A systematic mapping study surveying and categorising cloud forensic tools and storage mechanisms, providing a structured overview of the state of the field to support further research and practitioner decisions.',
-    doi: 'https://doi.org/10.5281/ZENODO.19313810',
-    authors: 'Idugboe, F. O.; Junior, W.; Castro, V.',
-    published: 'Mar 2026',
-  },
+const paperTopics = [
+  { category: 'IoT Security · Forensic Readiness · Machine Learning', description: 'Machine learning approaches to intrusion detection in cloud-native IoT environments, with a focus on forensic readiness.' },
+  { category: 'Cloud Forensics · Digital Forensics · Systematic Mapping', description: 'A systematic mapping study surveying and categorising cloud forensic tools and storage mechanisms.' },
 ];
+const papers = publications.map((paper, index) => ({
+  ...paper,
+  ...paperTopics[index],
+  subtitle: paper.journal + ', ' + paper.details,
+}));
 
 const topics = [
   'AWS',
@@ -84,7 +72,7 @@ const topics = [
 >
   <SiteHeader navItems={navItems} />
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <PageHero
       eyebrow="Articles"
       title="Technical writing grounded in engineering practice."
@@ -118,7 +106,7 @@ const topics = [
                     href={article.portfolioLink}
                     class="font-semibold text-slate-950 hover:text-sky-700"
                   >
-                    {article.portfolioLabel}
+                    {article.portfolioLabel}<span class="sr-only">: {article.title}</span>
                   </a>
 
                   <a
@@ -127,7 +115,7 @@ const topics = [
                     rel="noopener noreferrer"
                     class="font-semibold text-sky-700 hover:text-sky-600"
                   >
-                    {article.externalLabel}
+                    {article.externalLabel}<span class="sr-only">: {article.title}</span>
                   </a>
                 </div>
               </article>
@@ -161,9 +149,9 @@ const topics = [
                     </p>
                   </div>
 
-                  <h2 class="mt-4 text-2xl font-bold tracking-tight text-slate-950">
+                  <h3 class="mt-4 text-2xl font-bold tracking-tight text-slate-950">
                     {paper.title}
-                  </h2>
+                  </h3>
 
                   <p class="mt-2 text-sm font-medium text-slate-500">
                     {paper.subtitle}
@@ -184,7 +172,7 @@ const topics = [
                       rel="noopener noreferrer"
                       class="font-semibold text-sky-700 hover:text-sky-600"
                     >
-                      View publication →
+                      View publication<span class="sr-only">: {paper.title}</span> →
                     </a>
                   </div>
                 </article>

@@ -41,7 +41,7 @@ const researchStack = [
 >
   <SiteHeader navItems={navItems} />
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <PageHero
       eyebrow="Research"
       title="Documenting the digital path of records in IoT systems."
@@ -105,13 +105,13 @@ const researchStack = [
 
           <div class="mt-8 rounded-2xl bg-slate-950 p-7 font-mono text-sm leading-8 text-slate-300">
             <p>ESP32 (MicroPython)</p>
-            <p class="pl-2 text-slate-500 text-xs">Generate event, deterministic JSON, HMAC-D</p>
+            <p class="pl-2 text-slate-400 text-xs">Generate event, deterministic JSON, HMAC-D</p>
             <p class="pl-4">↓ USB / UART</p>
             <p>Raspberry Pi Gateway (Python / PySerial)</p>
-            <p class="pl-2 text-slate-500 text-xs">Preserve received bytes, SQLite local persistence, durable outbox, HMAC-G</p>
+            <p class="pl-2 text-slate-400 text-xs">Preserve received bytes, SQLite local persistence, durable outbox, HMAC-G</p>
             <p class="pl-4">↓ REST / HTTPS</p>
             <p>Project-controlled Server (FastAPI)</p>
-            <p class="pl-2 text-slate-500 text-xs">Contract validation, HMAC verification, idempotent reception, PostgreSQL persistence</p>
+            <p class="pl-2 text-slate-400 text-xs">Contract validation, HMAC verification, idempotent reception, PostgreSQL persistence</p>
             <p class="pl-4">↓</p>
             <p>Digital path documentation and query/export</p>
           </div>
@@ -173,7 +173,7 @@ const researchStack = [
                       rel="noopener noreferrer"
                       class="text-sm font-semibold text-sky-700 hover:text-sky-600"
                     >
-                      View publication →
+                      View publication<span class="sr-only">: {pub.title}</span> →
                     </a>
                   </div>
                 </article>
