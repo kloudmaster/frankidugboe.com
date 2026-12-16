@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { navItems } from '../../data/navigation';
+
+const sections = [
+  {
+    "title": "Problem",
+    "body": "Suspicious access to an EKS cluster required balancing containment and service continuity with the preservation of digital evidence."
+  },
+  {
+    "title": "Investigation",
+    "body": "The published case study describes capturing relevant cluster state, examining control-plane audit events in CloudWatch, and correlating the observed role session with AWS CloudTrail identity events. These steps helped trace the access path without assuming that a role identifier alone established the identity of a person."
+  },
+  {
+    "title": "Response and validation",
+    "body": "The account describes tightening access management with EKS Access Entries and Terraform, and adding monitoring for sensitive cluster activity. This combines access governance, observability and investigation readiness. Evidence collection should proceed alongside timely containment when there is an active threat."
+  },
+  {
+    "title": "Lessons and safeguards",
+    "body": "Use least privilege, retain relevant audit logs, correlate identity events across layers, and document response decisions. Forensic readiness should be designed into operational systems rather than introduced only after an incident. Audit evidence supports investigation, but does not by itself establish legal admissibility."
+  }
+];
+const technologies = ["Amazon EKS","CloudWatch","CloudTrail","IAM"];
+---
+
+<BaseLayout title="EKS Security Incident Investigation | Frank Osasere Idugboe" description="Connecting Kubernetes audit evidence, AWS identity events and access controls to investigate suspicious cluster activity.">
+  <SiteHeader navItems={navItems} />
+  <main>
+    <section class="bg-slate-950 py-20 text-white">
+      <div class="mx-auto max-w-5xl px-6 lg:px-8">
+        <a href="/projects" class="text-sm font-semibold text-sky-400 hover:text-sky-300">← Back to Projects</a>
+        <p class="mt-10 text-sm font-semibold uppercase tracking-[0.2em] text-sky-400">Cloud Security and Forensics</p>
+        <h1 class="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">EKS Security Incident Investigation</h1>
+        <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-300">Connecting Kubernetes audit evidence, AWS identity events and access controls to investigate suspicious cluster activity.</p>
+        <div class="mt-8 flex flex-wrap gap-2">
+          {technologies.map((technology) => (
+            <span class="rounded-full border border-slate-700 px-3 py-1 text-sm text-slate-300">{technology}</span>
+          ))}
+        </div>
+      </div>
+    </section>
+    <section class="bg-white py-20">
+      <div class="mx-auto max-w-4xl space-y-12 px-6 lg:px-8">
+        <p class="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm leading-7 text-slate-600">An anonymised portfolio summary of my published AWS Community Builders incident account. Operational identifiers and employer-specific details are omitted.</p>
+        {sections.map((section) => (
+          <section>
+            <h2 class="text-2xl font-bold text-slate-950">{section.title}</h2>
+            <p class="mt-4 leading-8 text-slate-600">{section.body}</p>
+          </section>
+        ))}
+        <div class="border-t border-slate-200 pt-8">
+          <a href="https://dev.to/aws-builders/the-devops-vs-forensics-mindset-tracing-unauthorized-kubectl-access-on-eks-2ce3" target="_blank" rel="noopener noreferrer" class="font-semibold text-sky-700 underline-offset-4 hover:underline">Read the original published account →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
+</BaseLayout>

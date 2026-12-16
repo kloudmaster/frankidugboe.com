@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { navItems } from '../../data/navigation';
+
+const sections = [
+  {
+    "title": "Problem",
+    "body": "An automated storage cleanup disrupted Rancher in a development environment. The management interface became unavailable, and Kubernetes reported a volume attachment failure."
+  },
+  {
+    "title": "Investigation",
+    "body": "I traced the failed workload through pod events, the persistent volume claim, and the underlying AWS storage. The Kubernetes objects still referenced an EBS volume that no longer existed. The cleanup automation had interpreted a detached volume as disposable, without adequately accounting for its Kubernetes lifecycle."
+  },
+  {
+    "title": "Recovery and validation",
+    "body": "The published incident account describes checking backup coverage, restoring the affected Kubernetes resources and persistent storage through Velero, and verifying the recovered service. It reports a recovery operation of approximately 20 minutes; this is not a claim about total outage duration or a guaranteed recovery objective."
+  },
+  {
+    "title": "Lessons and safeguards",
+    "body": "A detached volume is not necessarily unused. Treat destructive cleanup as an explicitly authorised operation. Prefer positive eligibility tags, dry-run reviews, least-privilege permissions, storage lifecycle awareness, and tested backups. Validate service health and data recovery, not just backup job completion."
+  }
+];
+const technologies = ["AWS EBS","Kubernetes","Velero","Lambda"];
+---
+
+<BaseLayout title="Rancher EBS Volume Recovery with Velero | Frank Osasere Idugboe" description="Investigating a storage attachment failure, recovering Rancher from backup, and improving safeguards around automated EBS cleanup.">
+  <SiteHeader navItems={navItems} />
+  <main>
+    <section class="bg-slate-950 py-20 text-white">
+      <div class="mx-auto max-w-5xl px-6 lg:px-8">
+        <a href="/projects" class="text-sm font-semibold text-sky-400 hover:text-sky-300">← Back to Projects</a>
+        <p class="mt-10 text-sm font-semibold uppercase tracking-[0.2em] text-sky-400">Disaster Recovery</p>
+        <h1 class="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">Rancher EBS Volume Recovery with Velero</h1>
+        <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-300">Investigating a storage attachment failure, recovering Rancher from backup, and improving safeguards around automated EBS cleanup.</p>
+        <div class="mt-8 flex flex-wrap gap-2">
+          {technologies.map((technology) => (
+            <span class="rounded-full border border-slate-700 px-3 py-1 text-sm text-slate-300">{technology}</span>
+          ))}
+        </div>
+      </div>
+    </section>
+    <section class="bg-white py-20">
+      <div class="mx-auto max-w-4xl space-y-12 px-6 lg:px-8">
+        <p class="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm leading-7 text-slate-600">An anonymised portfolio summary of my published AWS Community Builders incident account. Operational identifiers and employer-specific details are omitted.</p>
+        {sections.map((section) => (
+          <section>
+            <h2 class="text-2xl font-bold text-slate-950">{section.title}</h2>
+            <p class="mt-4 leading-8 text-slate-600">{section.body}</p>
+          </section>
+        ))}
+        <div class="border-t border-slate-200 pt-8">
+          <a href="https://dev.to/aws-builders/automation-gone-wrong-our-cleanup-lambda-deleted-ranchers-ebs-volume-and-how-velero-saved-us-4c88" target="_blank" rel="noopener noreferrer" class="font-semibold text-sky-700 underline-offset-4 hover:underline">Read the original published account →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
+</BaseLayout>
