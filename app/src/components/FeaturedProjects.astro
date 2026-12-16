@@ -61,7 +61,7 @@ const { projects } = Astro.props;
               href={project.href}
               class="mt-7 inline-flex items-center font-semibold text-sky-400 transition hover:text-sky-300"
             >
-              View case study
+              View case study<span class="sr-only">: {project.title}</span>
               <span aria-hidden="true" class="ml-2">→</span>
             </a>
           </article>

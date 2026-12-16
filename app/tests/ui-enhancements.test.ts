@@ -38,7 +38,8 @@ describe('homepage hero', () => {
   });
 
   test('shows the profile photo', () => {
-    expect(homepage).toContain('/images/frank-idugboe.png');
+    expect(homepage).toContain('../assets/frank-idugboe.png');
+    expect(homepage).toContain('format="webp"');
     expect(homepage).toMatch(/alt="Frank Osasere Idugboe"/);
   });
 
