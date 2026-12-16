@@ -33,5 +33,15 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.70.0",
     "vitest": "^5.0.1"
+  },
+  "overrides": {
+    "svgo": {
+      "css-select": {
+        ".": "7.0.0",
+        "css-what": "8.1.0",
+        "domutils": "4.1.0"
+      },
+      "css-what": "8.1.0"
+    }
   }
 }

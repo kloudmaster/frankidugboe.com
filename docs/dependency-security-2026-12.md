@@ -1,13 +1,13 @@
 # December 2026 npm security remediation
 
-Baseline: 25 npm audit findings (1 critical, 6 high, 18 moderate). A read-only CI job generated a candidate using `npm audit fix --package-lock-only --ignore-scripts --no-fund`, without --force, and verified that package.json remained unchanged. The generated lockfile Git blob is d4b362dddfc5386ce98f5f251402d5b6245f3266. Candidate generation and clean install, Astro check, lint, tests, and build passed in [run 49760438375](https://github.com/kloudmaster/frankidugboe.com/actions/runs/49760438375).
+Baseline: 25 npm audit findings (1 critical, 6 high, 18 moderate). A read-only CI job generated compatible updates using `npm audit fix --package-lock-only --ignore-scripts --no-fund`, without --force. Candidate generation, clean install, Astro check, lint, tests and build passed in [run 49760438375](https://github.com/kloudmaster/frankidugboe.com/actions/runs/49760438375). Four moderate findings remained through Astro -> SVGO -> css-select/css-what. No Astro downgrade was applied.
 
-## Remaining findings
+## Scoped selector dependency remediation
 
-The candidate audit reports 4 moderate, zero high, zero critical. The remaining four package entries share one dependency chain: Astro -> SVGO -> css-select/css-what. Advisory IDs: GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff. The resolver proposes a forced downgrade to Astro 5.15.9, outside the existing Astro 7 requirement. Do not apply this breaking change automatically. A compatible upstream resolution or separately tested migration is required to reach zero reported findings.
+The scoped SVGO overrides retain Astro 7.5.2 and SVGO 4.1.0, and resolve css-select 7.0.0, css-what 8.1.0 and domutils 4.1.0. The approach is based on [upstream SVGO PR #2357](https://github.com/svg/svgo/pull/2357), which was not merged at the time of this assessment. Advisory IDs: GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff. The override deliberately crosses existing transitive dependency ranges and is scoped to SVGO. Reassess and remove it when an official compatible upstream fix is available.
 
-This portfolio builds static HTML and uses an existing repository-controlled image; the vulnerable selector processing is principally a build-time concern. This does not establish absence of exploitable paths in all environments. Do not introduce untrusted SVG or CSS inputs into the build. Recheck advisories regularly. The contact function and GitHub Actions tooling are distinct audit surfaces.
+The first regression run exposed an existing unescaped ampersand in the Open Graph SVG label, corrected in commit 02acb7d. The corrected candidate in [run 49761958522](https://github.com/kloudmaster/frankidugboe.com/actions/runs/49761958522) reported zero npm vulnerabilities, passed clean installation and SVG selector processing (including all three public SVG assets), Astro check, lint, all test files, and the static build (17 HTML pages, 16 sitemap entries). The exact generated Git blob hashes were verified before committing: package.json 116abbab9353ae11ce14b5762d3032ef0163cb10 and package-lock.json aa4b2042869e3b10086f990fe4affa24d345aac5.
 
-## Review
+## Release verification
 
-Inspect the complete dependency-lock diff, verify the committed candidate with npm ci, frontend CI, Lighthouse and a fresh npm audit. Do not treat diagnostic audit success as zero vulnerabilities. The remaining moderate findings require explicit risk review before release under a zero-finding policy.
+Repeat npm ci, CI, npm audit and Lighthouse on the committed final tree. Zero reported npm advisories is a point-in-time result for the audited app dependency tree, not proof of absolute security. Contact function and CI tooling are separate audit surfaces. Do not introduce untrusted SVG/CSS into the build. No production infrastructure changes are required.
