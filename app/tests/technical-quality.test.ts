@@ -23,6 +23,9 @@ describe('technical quality', () => {
     expect(css).not.toContain('.js .reveal');
     expect(css).toContain('prefers-reduced-motion');
   });
+  test('matches the visible site name in the home link accessible label', () => {
+    expect(read('src/components/SiteHeader.astro')).toContain('aria-label="Frank Idugboe home"');
+  });
   test('keeps the error page out of indexing', () => {
     expect(read('src/pages/404.astro')).toContain('noindex');
     expect(read('astro.config.mjs')).toContain("trailingSlash: 'always'");

@@ -27,8 +27,12 @@ function localTarget(pathname) {
   return null;
 }
 const sitemapFiles = files.filter((file) => /sitemap.*\.xml$/.test(file));
-const sitemapURLs = new Set(sitemapFiles.flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => decode(m[1]))));
+const sitemapURLs = new Set(sitemapFiles.flatMap((file) => {
+  const xml = readFileSync(file, 'utf8');
+  return /<urlset\b/.test(xml) ? [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => decode(m[1])) : [];
+}));
 if (!sitemapURLs.size) fail('No sitemap URLs generated');
+if (sitemapURLs.size !== pages.filter((file) => routeFor(file) !== '/404.html').length) fail('Sitemap must include exactly the indexable HTML routes');
 for (const [file, source] of html) {
   const route = routeFor(file);
   const pageURL = new URL(route, origin);

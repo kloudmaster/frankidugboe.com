@@ -44,8 +44,10 @@ main, section[id] { scroll-margin-top: 5rem; }
     border-color 0.25s ease;
 }
 
-.card-lift:hover {
-  transform: translateY(-4px);
+@media (hover: hover) and (pointer: fine) {
+  .card-lift:hover {
+    transform: translateY(-4px);
+  }
 }
 
 /* Animated gradient accent used behind the hero. */
